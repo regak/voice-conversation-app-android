@@ -560,9 +560,39 @@ class VoiceSessionService : Service() {
                 }
             }
             "query_whatsapp_unread" -> {
-                val contactHint = call.args.optString("contact_hint")
-                val result = WhatsAppNotificationListener.queryActiveWhatsAppNotifications(contactHint)
-                if (call.id.isNotEmpty()) client.sendToolResponse(call.id, result)
+                serviceScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    // Prefer the wacli bridge (TRUE unread counts/backlog,
+                    // not just a snapshot of active notifications) when
+                    // it's configured and reachable; fall back to the
+                    // notification-based approximation otherwise so this
+                    // still works offline/without the bridge set up.
+                    val bridgeResult = WacliBridgeClient.queryUnread()
+                    val result = if (!bridgeResult.has("error")) {
+                        bridgeResult
+                    } else {
+                        val fallback = WhatsAppNotificationListener.queryActiveWhatsAppNotifications(
+                            call.args.optString("contact_hint"),
+                        )
+                        fallback.put("bridge_unavailable_reason", bridgeResult.optString("error"))
+                    }
+                    if (call.id.isNotEmpty()) client.sendToolResponse(call.id, result)
+                }
+            }
+            "query_whatsapp_history" -> {
+                serviceScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    val chatHint = call.args.optString("chat_hint")
+                    val limit = call.args.optInt("limit", 20)
+                    val result = WacliBridgeClient.queryHistory(chatHint, limit)
+                    if (call.id.isNotEmpty()) client.sendToolResponse(call.id, result)
+                }
+            }
+            "send_whatsapp_message" -> {
+                serviceScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    val to = call.args.optString("to")
+                    val message = call.args.optString("message")
+                    val result = WacliBridgeClient.sendMessage(to, message)
+                    if (call.id.isNotEmpty()) client.sendToolResponse(call.id, result)
+                }
             }
             else -> respond(client, call, "error", "Unknown function: ${call.name}")
         }

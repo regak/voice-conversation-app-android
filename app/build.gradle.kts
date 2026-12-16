@@ -20,8 +20,8 @@ android {
         applicationId = "com.regak.voiceorb"
         minSdk = 24
         targetSdk = 34
-        versionCode = 37
-        versionName = "0.31.0"
+        versionCode = 38
+        versionName = "0.32.0"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -39,6 +39,25 @@ android {
             ?: project.findProperty("YOUTUBE_API_KEY") as String?
             ?: "")
         buildConfigField("String", "YOUTUBE_API_KEY", "\"$youtubeApiKey\"")
+
+        // WhatsApp (wacli) bridge -- a small self-hosted HTTPS service on
+        // the Hermes server wrapping wacli (WhatsApp CLI), since WhatsApp
+        // has no on-device API. Self-signed cert, pinned by its exact
+        // SHA-256 public-key hash below (OkHttp CertificatePinner) rather
+        // than CA-trusted -- this is a single point-to-point link to one
+        // known server, so pinning IS the trust model, deliberately.
+        val wacliBridgeUrl = (localProperties.getProperty("WACLI_BRIDGE_URL")
+            ?: project.findProperty("WACLI_BRIDGE_URL") as String?
+            ?: "")
+        buildConfigField("String", "WACLI_BRIDGE_URL", "\"$wacliBridgeUrl\"")
+        val wacliBridgeToken = (localProperties.getProperty("WACLI_BRIDGE_TOKEN")
+            ?: project.findProperty("WACLI_BRIDGE_TOKEN") as String?
+            ?: "")
+        buildConfigField("String", "WACLI_BRIDGE_TOKEN", "\"$wacliBridgeToken\"")
+        val wacliBridgePin = (localProperties.getProperty("WACLI_BRIDGE_CERT_PIN")
+            ?: project.findProperty("WACLI_BRIDGE_CERT_PIN") as String?
+            ?: "")
+        buildConfigField("String", "WACLI_BRIDGE_CERT_PIN", "\"$wacliBridgePin\"")
     }
 
     buildTypes {

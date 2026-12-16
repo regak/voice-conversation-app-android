@@ -392,6 +392,63 @@ class GeminiLiveClient(
                                 })
                             })
                         },
+                        JSONObject().apply {
+                            put("name", "query_whatsapp_history")
+                            put(
+                                "description",
+                                "Reads recent WhatsApp message history for an EXISTING " +
+                                    "conversation (contact or group), via a dedicated bridge " +
+                                    "service -- works offline/unreachable only when the phone " +
+                                    "has network access to that server. Use for 'what did John " +
+                                    "say in our WhatsApp chat' / 'catch me up on the family " +
+                                    "group'. Fails with an error if the chat_hint doesn't match " +
+                                    "an existing conversation, is ambiguous, or the bridge is " +
+                                    "unreachable -- state that plainly rather than guessing.",
+                            )
+                            put("parameters", JSONObject().apply {
+                                put("type", "OBJECT")
+                                put("properties", JSONObject().apply {
+                                    put("chat_hint", JSONObject().apply {
+                                        put("type", "STRING")
+                                        put("description", "The contact/group name, phone number, or JID of an EXISTING conversation.")
+                                    })
+                                    put("limit", JSONObject().apply {
+                                        put("type", "INTEGER")
+                                        put("description", "How many recent messages to fetch. Defaults to 20.")
+                                    })
+                                })
+                                put("required", JSONArray(listOf("chat_hint")))
+                            })
+                        },
+                        JSONObject().apply {
+                            put("name", "send_whatsapp_message")
+                            put(
+                                "description",
+                                "Sends a NEW WhatsApp text message to an EXISTING contact or " +
+                                    "group (not just a reply to a recent notification), via a " +
+                                    "dedicated bridge service. Deliberately restricted as a " +
+                                    "ban-risk mitigation: only works for a recipient that already " +
+                                    "has a conversation on this account (rejects unknown/new " +
+                                    "numbers), and is capped to a small number of sends per day " +
+                                    "with forced delays between them -- if it's rejected for " +
+                                    "either reason, or the bridge is unreachable, say so plainly " +
+                                    "rather than claiming it sent.",
+                            )
+                            put("parameters", JSONObject().apply {
+                                put("type", "OBJECT")
+                                put("properties", JSONObject().apply {
+                                    put("to", JSONObject().apply {
+                                        put("type", "STRING")
+                                        put("description", "The contact/group name, phone number, or JID of an EXISTING conversation.")
+                                    })
+                                    put("message", JSONObject().apply {
+                                        put("type", "STRING")
+                                        put("description", "The message text to send, drafted from what the user said.")
+                                    })
+                                })
+                                put("required", JSONArray(listOf("to", "message")))
+                            })
+                        },
                     ))),
                 )))
             })
