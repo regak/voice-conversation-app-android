@@ -449,6 +449,50 @@ class GeminiLiveClient(
                                 put("required", JSONArray(listOf("to", "message")))
                             })
                         },
+                        JSONObject().apply {
+                            put("name", "record_cash_expense")
+                            put(
+                                "description",
+                                "Logs a cash expense into Alexander's real financial ledger " +
+                                    "(Google Sheets), via a dedicated bridge service. This is " +
+                                    "specifically for CASH spending that bank/mobile-money " +
+                                    "statements can never see (e.g. spending cash after an ATM " +
+                                    "withdrawal) -- not for mobile money or card payments, which " +
+                                    "are already captured automatically elsewhere. " +
+                                    "ALWAYS read the amount and category back to the user and " +
+                                    "get an explicit yes/confirm BEFORE calling this tool -- " +
+                                    "voice-transcribed numbers are the most common source of " +
+                                    "error here. If the user states an unusually large amount, " +
+                                    "explicitly double-confirm the number before calling. After " +
+                                    "a successful call, if the response's large_amount_flag is " +
+                                    "true, mention that it was a notably large amount in your " +
+                                    "reply. If the category isn't one of Food & Dining, " +
+                                    "Transport, Groceries/Household, Construction/Repairs, " +
+                                    "Family Support, Health/Medical, Shopping, Airtime/Data, " +
+                                    "Entertainment, or Other, ask the user to pick the closest " +
+                                    "one rather than inventing a new category. Fails plainly " +
+                                    "(state it, don't claim success) if the bridge is " +
+                                    "unreachable or the amount is invalid.",
+                            )
+                            put("parameters", JSONObject().apply {
+                                put("type", "OBJECT")
+                                put("properties", JSONObject().apply {
+                                    put("amount", JSONObject().apply {
+                                        put("type", "NUMBER")
+                                        put("description", "The expense amount in TZS, confirmed with the user before calling.")
+                                    })
+                                    put("category", JSONObject().apply {
+                                        put("type", "STRING")
+                                        put("description", "One of: Food & Dining, Transport, Groceries/Household, Construction/Repairs, Family Support, Health/Medical, Shopping, Airtime/Data, Entertainment, Other.")
+                                    })
+                                    put("note", JSONObject().apply {
+                                        put("type", "STRING")
+                                        put("description", "Optional short note on who/what it was for (e.g. 'lunch at Mama Ntilie'). Leave empty if the user didn't say.")
+                                    })
+                                })
+                                put("required", JSONArray(listOf("amount", "category")))
+                            })
+                        },
                     ))),
                 )))
             })

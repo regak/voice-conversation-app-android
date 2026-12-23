@@ -152,4 +152,19 @@ Z8TvCdfZGMF3c+uFyHHUUMWvQAqTwnhH1y73su6ICzCJIYYGMeo=
         val body = payload.toString().toRequestBody("application/json".toMediaType())
         return request(Request.Builder().url(url).post(body))
     }
+
+    /** Logs a cash expense into Alexander's real financial ledger
+     *  (Google Sheets "Revised Tab"), tagged "Cash Expense (Voice-Logged)"
+     *  so it's distinguishable from SMS/bank-statement-sourced rows. The
+     *  server appends the row and returns large_amount_flag so the model
+     *  can decide whether to double-confirm before this call, or after an
+     *  unusually large one -- the bridge itself never blocks a write, it
+     *  only flags it; the confirmation step lives in the voice flow. */
+    fun recordExpense(amount: Double, category: String, note: String): JSONObject {
+        if (!configured()) return JSONObject().apply { put("error", "Expense logging bridge is not configured on this build.") }
+        val url = "${BuildConfig.WACLI_BRIDGE_URL}/expense"
+        val payload = JSONObject().apply { put("amount", amount); put("category", category); put("note", note) }
+        val body = payload.toString().toRequestBody("application/json".toMediaType())
+        return request(Request.Builder().url(url).post(body))
+    }
 }

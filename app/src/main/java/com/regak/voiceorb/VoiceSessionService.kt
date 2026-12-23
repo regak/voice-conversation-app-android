@@ -594,6 +594,19 @@ class VoiceSessionService : Service() {
                     if (call.id.isNotEmpty()) client.sendToolResponse(call.id, result)
                 }
             }
+            "record_cash_expense" -> {
+                serviceScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+                    val amount = call.args.optDouble("amount", -1.0)
+                    val category = call.args.optString("category", "Other")
+                    val note = call.args.optString("note")
+                    val result = if (amount <= 0) {
+                        org.json.JSONObject().apply { put("error", "Amount must be a positive number.") }
+                    } else {
+                        WacliBridgeClient.recordExpense(amount, category, note)
+                    }
+                    if (call.id.isNotEmpty()) client.sendToolResponse(call.id, result)
+                }
+            }
             else -> respond(client, call, "error", "Unknown function: ${call.name}")
         }
     }

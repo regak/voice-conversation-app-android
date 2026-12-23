@@ -20,8 +20,8 @@ android {
         applicationId = "com.regak.voiceorb"
         minSdk = 24
         targetSdk = 34
-        versionCode = 39
-        versionName = "0.32.1"
+        versionCode = 40
+        versionName = "0.33.0"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
